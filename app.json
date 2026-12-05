@@ -7,7 +7,6 @@
     "icon": "./assets/images/noBgScaleManagerLogo.png",
     "scheme": "myapp",
     "userInterfaceStyle": "automatic",
-    "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.scaleManager.scaleManager",
@@ -45,7 +44,8 @@
       ],
       "expo-font",
       "expo-web-browser",
-      "expo-status-bar"
+      "expo-status-bar",
+      "expo-sharing"
     ],
     "experiments": {
       "typedRoutes": true
