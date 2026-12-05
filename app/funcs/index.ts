@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useRouter } from "expo-router";
 import Toast from "react-native-toast-message";
@@ -19,16 +19,33 @@ export function useLogin() {
   const [showInfo, setShowInfo] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const httpRisk = useHttpRiskAck(server);
+  const savedLoginAbortRef = useRef<AbortController | null>(null);
 
   // Toggle info display - close if same item clicked, open if different
   const toggleInfo = (field: string) => {
     setShowInfo(showInfo === field ? null : field);
   };
 
+  const abortSavedLoginCheck = useCallback(() => {
+    savedLoginAbortRef.current?.abort();
+    savedLoginAbortRef.current = null;
+  }, []);
+
+  const cancelSavedLoginCheck = useCallback(() => {
+    abortSavedLoginCheck();
+    setLoading(false);
+  }, [abortSavedLoginCheck]);
+
   const checkForPreviousKey = useCallback(async () => {
+    savedLoginAbortRef.current?.abort();
+    const controller = new AbortController();
+    savedLoginAbortRef.current = controller;
+
     setLoading(true);
     const selectedName = await AsyncStorage.getItem("selectedServer");
     const serversJson = await AsyncStorage.getItem("servers");
+
+    if (controller.signal.aborted) return;
 
     if (!serversJson) {
       setLoading(false);
@@ -58,7 +75,12 @@ export function useLogin() {
       : servers;
 
     for (const candidate of ordered) {
-      const result = await testAPIKeyDetailed(candidate.server, candidate.apiKey);
+      if (controller.signal.aborted) return;
+
+      const result = await testAPIKeyDetailed(candidate.server, candidate.apiKey, {
+        signal: controller.signal,
+      });
+      if (controller.signal.aborted) return;
       if (!result.ok) continue;
 
       const fellBack = Boolean(selectedName) && candidate.name !== selectedName;
@@ -79,7 +101,9 @@ export function useLogin() {
       return;
     }
 
-    setLoading(false);
+    if (!controller.signal.aborted) {
+      setLoading(false);
+    }
   }, [router]);
 
   const handleLogin = async () => {
@@ -183,6 +207,8 @@ export function useLogin() {
     toggleInfo,
     loading,
     checkForPreviousKey,
+    cancelSavedLoginCheck,
+    abortSavedLoginCheck,
     handleLogin,
     httpRisk,
   };
