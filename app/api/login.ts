@@ -23,6 +23,7 @@ export async function testAPIKey(
 export async function testAPIKeyDetailed(
   server: string,
   apiKey: string,
+  options?: { signal?: AbortSignal },
 ): Promise<ApiKeyTestResult> {
   const key = normalizeApiKey(apiKey);
 
@@ -58,6 +59,7 @@ export async function testAPIKeyDetailed(
     // (which returns 404) doesn't get misreported as an invalid API key.
     const response = await fetchWithFallback(server, key, "/api/v1/apikey", {
       method: "GET",
+      signal: options?.signal,
     });
 
     if (response.ok) {
@@ -92,6 +94,12 @@ export async function testAPIKeyDetailed(
       message: `Server returned ${response.status}. Check URL and API key.`,
     };
   } catch (error) {
+    if (
+      options?.signal?.aborted ||
+      (error instanceof Error && error.name === "AbortError")
+    ) {
+      return { ok: false, message: "Connection check cancelled." };
+    }
     console.error("Fetch error:", error);
     return {
       ok: false,

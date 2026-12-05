@@ -63,6 +63,7 @@ export async function fetchWithFallback(
   for (const candidate of candidates) {
     const response = await fetch(`${server}${candidate}`, {
       ...options,
+      signal: options.signal,
       headers: {
         Accept: "application/json",
         "Content-Type": "application/json",

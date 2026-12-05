@@ -8,11 +8,20 @@ import {
   TextInput,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useLocalSearchParams } from "expo-router";
 import { MaterialIcons } from "@expo/vector-icons";
 import { useDevices } from "@/app/funcs/devices";
 import { RegisterDeviceModal } from "@/app/components/RegisterDeviceModal";
 import { ScreenLoading } from "@/app/components/ScreenLoading";
 import { useTheme } from "@/theme";
+
+type DeviceFilter = "all" | "online" | "offline";
+
+function parseDeviceFilter(value: string | string[] | undefined): DeviceFilter {
+  const raw = Array.isArray(value) ? value[0] : value;
+  if (raw === "online" || raw === "offline" || raw === "all") return raw;
+  return "all";
+}
 
 export default function DevicesScreen() {
   const { 
@@ -40,10 +49,19 @@ export default function DevicesScreen() {
   } = useDevices();
   const { theme } = useTheme();
   const { colors } = theme;
+  const { filter: filterParam } = useLocalSearchParams<{ filter?: string }>();
 
   const [searchQuery, setSearchQuery] = useState("");
-  const [filterOnline, setFilterOnline] = useState<"all" | "online" | "offline">("all");
+  const [manualFilter, setManualFilter] = useState<DeviceFilter | null>(null);
+  const [seenFilterParam, setSeenFilterParam] = useState(filterParam);
   const [sortBy, setSortBy] = useState<"name" | "lastSeen" | "user">("name");
+
+  // Prefer route params from Home taps; clear manual override when they change.
+  if (filterParam !== seenFilterParam) {
+    setSeenFilterParam(filterParam);
+    setManualFilter(null);
+  }
+  const filterOnline = manualFilter ?? parseDeviceFilter(filterParam);
 
   const filteredAndSortedDevices = sortDevices(
     devices
@@ -123,28 +141,26 @@ export default function DevicesScreen() {
 
             {/* Filter and Sort Controls */}
             <View className="flex-row space-x-2">
-              {/* Status Filter */}
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} className="flex-1">
-                <View className="flex-row space-x-2 pt-2">
-                  {[
-                    { key: "all", label: "All", count: devices.length },
-                    { key: "online", label: "Online", count: devices.filter(d => d.online).length },
-                    { key: "offline", label: "Offline", count: devices.filter(d => !d.online).length },
-                  ].map((filter) => (
-                    <TouchableOpacity
-                      key={filter.key}
-                      onPress={() => setFilterOnline(filter.key as any)}
-                      activeOpacity={0.8}
-                      className="px-3 mr-2 py-2 rounded-lg"
-                      style={{ backgroundColor: filterOnline === filter.key ? colors.primary : colors.surfaceMuted }}
-                    >
-                      <Text className="text-sm font-medium" style={{ color: filterOnline === filter.key ? colors.onPrimary : colors.textSecondary }}>
-                        {filter.label} ({filter.count})
-                      </Text>
-                    </TouchableOpacity>
-                  ))}
-                </View>
-              </ScrollView>
+              {/* Status Filter — plain row (not horizontal ScrollView) so tab swipes aren't stolen mid-gesture */}
+              <View className="flex-1 flex-row flex-wrap gap-2 pt-2">
+                {[
+                  { key: "all", label: "All", count: devices.length },
+                  { key: "online", label: "Online", count: devices.filter(d => d.online).length },
+                  { key: "offline", label: "Offline", count: devices.filter(d => !d.online).length },
+                ].map((filter) => (
+                  <TouchableOpacity
+                    key={filter.key}
+                    onPress={() => setManualFilter(filter.key as DeviceFilter)}
+                    activeOpacity={0.8}
+                    className="px-3 py-2 rounded-lg"
+                    style={{ backgroundColor: filterOnline === filter.key ? colors.primary : colors.surfaceMuted }}
+                  >
+                    <Text className="text-sm font-medium" style={{ color: filterOnline === filter.key ? colors.onPrimary : colors.textSecondary }}>
+                      {filter.label} ({filter.count})
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
               {/* Sort Button */}
               <TouchableOpacity
                 onPress={() => {

@@ -134,13 +134,19 @@ export default function LoginScreen() {
     toggleInfo,
     loading,
     checkForPreviousKey,
+    cancelSavedLoginCheck,
+    abortSavedLoginCheck,
     handleLogin,
     httpRisk,
   } = useLogin();
 
   useEffect(() => {
     checkForPreviousKey();
-  }, [checkForPreviousKey]);
+    return () => {
+      // Abort only — avoid setState after unmount/navigation.
+      abortSavedLoginCheck();
+    };
+  }, [checkForPreviousKey, abortSavedLoginCheck]);
 
   return (
     <SafeAreaView edges={["top", "left", "right"]} style={{ flex: 1, backgroundColor: colors.background }}>
@@ -149,7 +155,21 @@ export default function LoginScreen() {
         behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
         {loading ? (
-          <ScreenLoading label="Checking For Saved Login..." />
+          <ScreenLoading
+            label="Checking For Saved Login..."
+            action={
+              <TouchableOpacity
+                onPress={cancelSavedLoginCheck}
+                activeOpacity={0.8}
+                className="px-5 py-3 rounded-lg border"
+                style={{ borderColor: colors.border, backgroundColor: colors.surface }}
+              >
+                <Text className="font-semibold" style={{ color: colors.text }}>
+                  Cancel
+                </Text>
+              </TouchableOpacity>
+            }
+          />
         ) : (
           <ScrollView
             className="flex-1"

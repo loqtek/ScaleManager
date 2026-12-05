@@ -159,15 +159,15 @@ export default function ACLScreen() {
           </View>
 
           {policy ? (
-            <ScrollView 
-              horizontal 
-              showsHorizontalScrollIndicator={true}
-              className="rounded-xl p-4" style={{ backgroundColor: colors.background }}
-            >
-              <Text className="font-mono text-xs leading-5" style={{ color: colors.success }} selectable>
+            <View className="rounded-xl p-4" style={{ backgroundColor: colors.background }}>
+              <Text
+                className="font-mono text-xs leading-5"
+                style={{ color: colors.success }}
+                selectable
+              >
                 {policy}
               </Text>
-            </ScrollView>
+            </View>
           ) : (
             <View className="rounded-xl p-8 items-center" style={{ backgroundColor: colors.background }}>
               <View className="rounded-full p-6 mb-3" style={{ backgroundColor: colors.surface }}>

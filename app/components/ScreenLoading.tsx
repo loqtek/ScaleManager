@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, type ReactNode } from "react";
 import { Text, View } from "react-native";
 import Animated, {
   useAnimatedStyle,
@@ -34,7 +34,13 @@ function Bar({ width }: { width: `${number}%` }) {
   );
 }
 
-export function ScreenLoading({ label }: { label: string }) {
+export function ScreenLoading({
+  label,
+  action,
+}: {
+  label: string;
+  action?: ReactNode;
+}) {
   const { theme } = useTheme();
   const { colors, radii, spacing } = theme;
 
@@ -59,6 +65,7 @@ export function ScreenLoading({ label }: { label: string }) {
       <Text style={{ color: colors.textMuted, textAlign: "center", marginTop: spacing.sm }}>
         {label}
       </Text>
+      {action ? <View style={{ marginTop: spacing.lg, alignItems: "center" }}>{action}</View> : null}
     </View>
   );
 }
