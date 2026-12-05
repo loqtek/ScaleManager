@@ -123,28 +123,26 @@ export default function DevicesScreen() {
 
             {/* Filter and Sort Controls */}
             <View className="flex-row space-x-2">
-              {/* Status Filter */}
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} className="flex-1">
-                <View className="flex-row space-x-2 pt-2">
-                  {[
-                    { key: "all", label: "All", count: devices.length },
-                    { key: "online", label: "Online", count: devices.filter(d => d.online).length },
-                    { key: "offline", label: "Offline", count: devices.filter(d => !d.online).length },
-                  ].map((filter) => (
-                    <TouchableOpacity
-                      key={filter.key}
-                      onPress={() => setFilterOnline(filter.key as any)}
-                      activeOpacity={0.8}
-                      className="px-3 mr-2 py-2 rounded-lg"
-                      style={{ backgroundColor: filterOnline === filter.key ? colors.primary : colors.surfaceMuted }}
-                    >
-                      <Text className="text-sm font-medium" style={{ color: filterOnline === filter.key ? colors.onPrimary : colors.textSecondary }}>
-                        {filter.label} ({filter.count})
-                      </Text>
-                    </TouchableOpacity>
-                  ))}
-                </View>
-              </ScrollView>
+              {/* Status Filter — plain row (not horizontal ScrollView) so tab swipes aren't stolen mid-gesture */}
+              <View className="flex-1 flex-row flex-wrap gap-2 pt-2">
+                {[
+                  { key: "all", label: "All", count: devices.length },
+                  { key: "online", label: "Online", count: devices.filter(d => d.online).length },
+                  { key: "offline", label: "Offline", count: devices.filter(d => !d.online).length },
+                ].map((filter) => (
+                  <TouchableOpacity
+                    key={filter.key}
+                    onPress={() => setFilterOnline(filter.key as any)}
+                    activeOpacity={0.8}
+                    className="px-3 py-2 rounded-lg"
+                    style={{ backgroundColor: filterOnline === filter.key ? colors.primary : colors.surfaceMuted }}
+                  >
+                    <Text className="text-sm font-medium" style={{ color: filterOnline === filter.key ? colors.onPrimary : colors.textSecondary }}>
+                      {filter.label} ({filter.count})
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
               {/* Sort Button */}
               <TouchableOpacity
                 onPress={() => {

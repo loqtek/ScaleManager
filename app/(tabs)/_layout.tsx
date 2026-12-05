@@ -1,40 +1,15 @@
-import { TopTabs } from "expo-router/js-top-tabs";
+import { Tabs } from "expo-router";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { getServerConfig } from "../utils/getServer";
-import { useEffect, useState, type ComponentProps } from "react";
-import { StyleSheet, Text, type ColorValue } from "react-native";
+import { useEffect, useMemo, useState, type ComponentProps, type ReactNode } from "react";
 import { isV026OrHigher } from "../utils/headscaleVersion";
 import { useTheme } from "@/theme";
 import { spacing } from "@/theme/spacing";
+import { TabSwipeHost } from "@/app/components/TabSwipeHost";
 
 function tabIcon(name: ComponentProps<typeof MaterialCommunityIcons>["name"]) {
   return ({ color }: { color: string }) => (
     <MaterialCommunityIcons name={name} color={color} size={24} />
-  );
-}
-
-function TabLabel({
-  color,
-  children,
-}: {
-  color: ColorValue;
-  children: string;
-}) {
-  const { theme } = useTheme();
-
-  return (
-    <Text
-      numberOfLines={1}
-      style={{
-        ...theme.typography.label,
-        marginTop: 2,
-        fontSize: 11,
-        color,
-        textAlign: "center",
-      }}
-    >
-      {children}
-    </Text>
   );
 }
 
@@ -43,53 +18,60 @@ export default function TabLayout() {
   const { theme } = useTheme();
 
   useEffect(() => {
+    let cancelled = false;
     async function checkVersion() {
       const serverConf = await getServerConfig();
-      if (isV026OrHigher(serverConf?.version)) {
+      if (!cancelled && isV026OrHigher(serverConf?.version)) {
         setHideRoutes(true);
       }
     }
     checkVersion();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
+  const tabOrder = useMemo(
+    () =>
+      hideRoutes
+        ? ["index", "users", "devices", "preauthkeys", "apikeys", "acl"]
+        : ["index", "users", "devices", "preauthkeys", "apikeys", "routes", "acl"],
+    [hideRoutes],
+  );
+
+  const screenLayout = useMemo(
+    () =>
+      function SwipeScreenLayout({ children }: { children: ReactNode }) {
+        return <TabSwipeHost tabOrder={tabOrder}>{children}</TabSwipeHost>;
+      },
+    [tabOrder],
+  );
+
   return (
-    <TopTabs
-      tabBarPosition="bottom"
+    <Tabs
+      screenLayout={screenLayout}
       screenOptions={{
-        swipeEnabled: true,
-        animationEnabled: true,
-        lazy: true,
-        lazyPreloadDistance: 1,
-        tabBarShowIcon: true,
+        headerShown: false,
         tabBarActiveTintColor: theme.colors.primary,
         tabBarInactiveTintColor: theme.colors.tabBarInactive,
-        tabBarPressColor: theme.colors.primarySoft,
-        tabBarIndicatorStyle: { height: 0 },
         tabBarStyle: {
           backgroundColor: theme.colors.tabBar,
           borderTopColor: theme.colors.tabBarBorder,
-          borderTopWidth: StyleSheet.hairlineWidth,
           height: 84,
           paddingTop: spacing.xs,
           paddingBottom: spacing.sm,
-          elevation: 0,
-          shadowOpacity: 0,
+        },
+        tabBarLabelStyle: {
+          ...theme.typography.label,
+          marginTop: 2,
+          fontSize: 11,
         },
         tabBarItemStyle: {
           paddingVertical: spacing.xs,
-          paddingHorizontal: 0,
         },
-        tabBarLabel: ({
-          color,
-          children,
-        }: {
-          color: ColorValue;
-          children: string;
-        }) => <TabLabel color={color}>{children}</TabLabel>,
-        sceneStyle: { backgroundColor: theme.colors.background },
       }}
     >
-      <TopTabs.Screen
+      <Tabs.Screen
         name="index"
         options={{
           title: "Home",
@@ -97,7 +79,7 @@ export default function TabLayout() {
         }}
       />
 
-      <TopTabs.Screen
+      <Tabs.Screen
         name="users"
         options={{
           title: "Users",
@@ -105,7 +87,7 @@ export default function TabLayout() {
         }}
       />
 
-      <TopTabs.Screen
+      <Tabs.Screen
         name="devices"
         options={{
           title: "Devices",
@@ -113,7 +95,7 @@ export default function TabLayout() {
         }}
       />
 
-      <TopTabs.Screen
+      <Tabs.Screen
         name="preauthkeys"
         options={{
           title: "Auth Keys",
@@ -121,7 +103,7 @@ export default function TabLayout() {
         }}
       />
 
-      <TopTabs.Screen
+      <Tabs.Screen
         name="apikeys"
         options={{
           title: "API Keys",
@@ -129,23 +111,23 @@ export default function TabLayout() {
         }}
       />
 
-      <TopTabs.Protected guard={!hideRoutes}>
-        <TopTabs.Screen
+      <Tabs.Protected guard={!hideRoutes}>
+        <Tabs.Screen
           name="routes"
           options={{
             title: "Routes",
             tabBarIcon: tabIcon("router-network"),
           }}
         />
-      </TopTabs.Protected>
+      </Tabs.Protected>
 
-      <TopTabs.Screen
+      <Tabs.Screen
         name="acl"
         options={{
           title: "ACL",
           tabBarIcon: tabIcon("shield-account"),
         }}
       />
-    </TopTabs>
+    </Tabs>
   );
 }
