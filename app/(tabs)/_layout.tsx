@@ -8,9 +8,11 @@ import { spacing } from "@/theme/spacing";
 import { TabSwipeHost } from "@/app/components/TabSwipeHost";
 
 function tabIcon(name: ComponentProps<typeof MaterialCommunityIcons>["name"]) {
-  return ({ color }: { color: string }) => (
-    <MaterialCommunityIcons name={name} color={color} size={24} />
-  );
+  function TabBarIcon({ color }: { color: string }) {
+    return <MaterialCommunityIcons name={name} color={color} size={24} />;
+  }
+  TabBarIcon.displayName = `TabBarIcon(${name})`;
+  return TabBarIcon;
 }
 
 export default function TabLayout() {

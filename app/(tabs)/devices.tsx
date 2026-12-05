@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import {
   Text,
   View,
@@ -52,12 +52,16 @@ export default function DevicesScreen() {
   const { filter: filterParam } = useLocalSearchParams<{ filter?: string }>();
 
   const [searchQuery, setSearchQuery] = useState("");
-  const [filterOnline, setFilterOnline] = useState<DeviceFilter>("all");
+  const [manualFilter, setManualFilter] = useState<DeviceFilter | null>(null);
+  const [seenFilterParam, setSeenFilterParam] = useState(filterParam);
   const [sortBy, setSortBy] = useState<"name" | "lastSeen" | "user">("name");
 
-  useEffect(() => {
-    setFilterOnline(parseDeviceFilter(filterParam));
-  }, [filterParam]);
+  // Prefer route params from Home taps; clear manual override when they change.
+  if (filterParam !== seenFilterParam) {
+    setSeenFilterParam(filterParam);
+    setManualFilter(null);
+  }
+  const filterOnline = manualFilter ?? parseDeviceFilter(filterParam);
 
   const filteredAndSortedDevices = sortDevices(
     devices
@@ -146,7 +150,7 @@ export default function DevicesScreen() {
                 ].map((filter) => (
                   <TouchableOpacity
                     key={filter.key}
-                    onPress={() => setFilterOnline(filter.key as any)}
+                    onPress={() => setManualFilter(filter.key as DeviceFilter)}
                     activeOpacity={0.8}
                     className="px-3 py-2 rounded-lg"
                     style={{ backgroundColor: filterOnline === filter.key ? colors.primary : colors.surfaceMuted }}
