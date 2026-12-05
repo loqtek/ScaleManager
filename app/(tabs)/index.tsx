@@ -301,14 +301,45 @@ export default function IndexScreen() {
           <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", gap: spacing.sm }}>
             {(
               [
-                { label: "Users", value: usersCount, icon: "account-group" as const, tint: colors.primaryMuted },
-                { label: "Online", value: onlineDevices.length, icon: "wifi" as const, tint: colors.success },
-                { label: "Offline", value: offlineDevices.length, icon: "wifi-off" as const, tint: colors.error },
-                { label: "Total", value: devices.length, icon: "server" as const, tint: colors.primaryMuted },
+                {
+                  label: "Users",
+                  value: usersCount,
+                  icon: "account-group" as const,
+                  tint: colors.primaryMuted,
+                  onPress: () => router.push("/(tabs)/users"),
+                },
+                {
+                  label: "Online",
+                  value: onlineDevices.length,
+                  icon: "wifi" as const,
+                  tint: colors.success,
+                  onPress: () =>
+                    router.push({ pathname: "/(tabs)/devices", params: { filter: "online" } }),
+                },
+                {
+                  label: "Offline",
+                  value: offlineDevices.length,
+                  icon: "wifi-off" as const,
+                  tint: colors.error,
+                  onPress: () =>
+                    router.push({ pathname: "/(tabs)/devices", params: { filter: "offline" } }),
+                },
+                {
+                  label: "Total",
+                  value: devices.length,
+                  icon: "server" as const,
+                  tint: colors.primaryMuted,
+                  onPress: () =>
+                    router.push({ pathname: "/(tabs)/devices", params: { filter: "all" } }),
+                },
               ]
             ).map((stat) => (
-              <View
+              <TouchableOpacity
                 key={stat.label}
+                activeOpacity={0.7}
+                onPress={stat.onPress}
+                accessibilityRole="button"
+                accessibilityLabel={`View ${stat.label.toLowerCase()}`}
                 style={{
                   width: "48%",
                   backgroundColor: colors.surfaceMuted,
@@ -331,7 +362,7 @@ export default function IndexScreen() {
                     {stat.value}
                   </Text>
                 )}
-              </View>
+              </TouchableOpacity>
             ))}
           </View>
         </View>
@@ -342,8 +373,17 @@ export default function IndexScreen() {
               Recent Activity
             </Text>
             {topActiveDevices.map((device, index) => (
-              <View
+              <TouchableOpacity
                 key={device.id}
+                activeOpacity={0.7}
+                onPress={() =>
+                  router.push({
+                    pathname: `/customScreens/${device.id}` as any,
+                    params: { device: JSON.stringify(device) },
+                  })
+                }
+                accessibilityRole="button"
+                accessibilityLabel={`Open device ${device.givenName || device.name}`}
                 style={{
                   flexDirection: "row",
                   alignItems: "center",
@@ -372,7 +412,7 @@ export default function IndexScreen() {
                     {new Date(device.lastSeen).toLocaleString()}
                   </Text>
                 </View>
-              </View>
+              </TouchableOpacity>
             ))}
           </View>
         )}

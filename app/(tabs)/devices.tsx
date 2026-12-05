@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Text,
   View,
@@ -8,11 +8,20 @@ import {
   TextInput,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useLocalSearchParams } from "expo-router";
 import { MaterialIcons } from "@expo/vector-icons";
 import { useDevices } from "@/app/funcs/devices";
 import { RegisterDeviceModal } from "@/app/components/RegisterDeviceModal";
 import { ScreenLoading } from "@/app/components/ScreenLoading";
 import { useTheme } from "@/theme";
+
+type DeviceFilter = "all" | "online" | "offline";
+
+function parseDeviceFilter(value: string | string[] | undefined): DeviceFilter {
+  const raw = Array.isArray(value) ? value[0] : value;
+  if (raw === "online" || raw === "offline" || raw === "all") return raw;
+  return "all";
+}
 
 export default function DevicesScreen() {
   const { 
@@ -40,10 +49,15 @@ export default function DevicesScreen() {
   } = useDevices();
   const { theme } = useTheme();
   const { colors } = theme;
+  const { filter: filterParam } = useLocalSearchParams<{ filter?: string }>();
 
   const [searchQuery, setSearchQuery] = useState("");
-  const [filterOnline, setFilterOnline] = useState<"all" | "online" | "offline">("all");
+  const [filterOnline, setFilterOnline] = useState<DeviceFilter>("all");
   const [sortBy, setSortBy] = useState<"name" | "lastSeen" | "user">("name");
+
+  useEffect(() => {
+    setFilterOnline(parseDeviceFilter(filterParam));
+  }, [filterParam]);
 
   const filteredAndSortedDevices = sortDevices(
     devices
